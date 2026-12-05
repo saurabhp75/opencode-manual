@@ -409,9 +409,9 @@ After running `/undo` and _before submitting another prompt_, you can use `/redo
 
 OpenCode's snapshot capture requires a Git repository and is on a best-effort basis. `/undo` can't reverse all side effects of shell commands, e.g., changes to databases or files outside the working repo, effects on running processes, and network operations. So, it's a convenience, but not a replacement for good [Git hygiene and backups](https://about.gitlab.com/topics/version-control/version-control-best-practices/).
 
-# **Forking**
+# **Forking** (🔥)
 
-Another powerful context-manipulation command is `/fork`. It creates a _new session_ with the same context as the current session – while also letting you quickly choose a "fork point" from the recent message history.
+Another powerful context-manipulation command is `/fork`. It creates a `new session` with the same context as the current session – while also letting you quickly choose a "fork point" from the recent message history.
 
 Sometimes I want to try a different approach, but I don't want to recreate all the context and history of my current session from scratch. I just fork off the latest message that has the context I actually want, and keep going in the new session.
 
@@ -528,8 +528,6 @@ obj.b;
 // Bad
 const { a, b } = obj;
 ```
-````
-
 ````
 
 ## **Testing Guide**
@@ -885,7 +883,7 @@ The reality is that there usually isn't just one right answer. From "smallest" t
 2. Skills
 3. Agents
 
-# **Custom Commands**
+# **Custom Commands** (🔥)
 
 [Custom commands](https://opencode.ai/v2/docs/commands) and [skills](https://opencode.ai/v2/docs/skills) are _very_ similar. Both are basically reusable prompt templates. Both help you avoid retyping the same instructions. Both can live at the project level or globally.
 
@@ -904,7 +902,7 @@ You run a command directly with a slash, like:
 - If you want a fast manual shortcut that _only you_ trigger, that's usually a **command**.
 - Command location `.opencode/commands/commit.md` or `~/.opencode/commands/commit.md`
 
-# **Dynamic Prompts**
+# **Dynamic Prompts** (🔥)
 
 OpenCode's command pipeline supports a few useful prompt features:
 
