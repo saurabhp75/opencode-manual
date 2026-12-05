@@ -451,8 +451,6 @@ Not all secrets are in `.env` files. You can still leak secrets by:
 
 ## **Best Practices**
 
-**
-
 Tune your permissions to deny reads of files you use for secrets, or require explicit approval. For example, this rule in `opencode.jsonc` blocks the `read` tool from opening `.secrets` files:
 
 ```json
@@ -674,8 +672,6 @@ Personally, I'm a _big_ fan of statically typed languages. With AI coding, the v
 
 Most importantly, the model can learn these things _quickly_, before it actually runs the code. Types act as guardrails that catch the agent's mistakes the _instant_ they happen, rather than letting bad assumptions compound across a dozen files. Which, as we all know, can cost quite a bit of time and money in this token-hungry world.
 
-![Boots](https://www.boot.dev/_nuxt/new_boots_profile.DriFHGho.webp)
-
 # **Automatic Formatting**
 
 Without a strict formatter, your agent will spend tokens worrying about indentation, trailing commas, and line length. Not only will it waste tokens, but it will also (like any human) be inconsistent.
@@ -789,8 +785,6 @@ We'll use `.agents/skills` because multiple coding agents understand it. OpenCod
 ## **Invoking Skills**
 
 A skill at `.agents/skills/pull-request/SKILL.md` becomes `@pull-request`. Invoking it loads the skill's Markdown content into the conversation. You can also use `/skills` to open a searchable list of skills if you can't remember the exact name.
-
-![Boots](https://www.boot.dev/_nuxt/new_boots_profile.DriFHGho.webp)
 
 # **Skills Are Tools**
 
