@@ -8,6 +8,7 @@
 - `ctrl+x,e` : Opens the prompt in the editor (set env variable `VISUAL` or `EDITOR`
 - `@` : Invoke a subagent, skill, add a file to context
 - `/skills` : Show all available skills
+- `ctrl+x, enter` : Queue the message, agent will pick after current task completes.
 
 ## OpenCode config
 
@@ -611,8 +612,6 @@ An agent _can_ read it, but you should only _instruct_ it to read it on an as-ne
 | Setup instructions for new human devs          | X          |            |               |
 | "To install this program locally..."           | X          |            |               |
 | API endpoint documentation                     |            |            | `docs/api.md` |
-
-![Boots](https://www.boot.dev/_nuxt/new_boots_profile.DriFHGho.webp)
 
 # **Updating Rules**
 
