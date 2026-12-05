@@ -13,11 +13,11 @@
 
 **`opencode.jsonc`**: main config (providers/models, permissions, agents, MCP servers, context). JSONC = JSON + comments/trailing commas; `opencode.json` also works.
 
-**Locations:** 
+**Locations:**
 
-- Global config:  `~/.config/opencode/opencode.jsonc`
+- Global config: `~/.config/opencode/opencode.jsonc`
 - Project level `opencode.jsonc` in repo root. Shared by team, should be checked in with no credentials.
-- Merged(global + project):  Project overrides matching global values, unrelated settings from both stay.
+- Merged(global + project): Project overrides matching global values, unrelated settings from both stay.
 - You can set the temperature of a model between 0 and 1. 0 is deterministic and close to one are more creative.
 
 **Example**
@@ -27,8 +27,8 @@
   "$schema": "https://opencode.ai/config.json", // editor validation/autocomplete
   "model": "opencode/deepseek-v4.1-flash-free",
   "permissions": [
-    { "action": "shell", "resource": "git push *", "effect": "ask" },
-  ],
+    { "action": "shell", "resource": "git push *", "effect": "ask" }
+  ]
 }
 ```
 
@@ -50,14 +50,14 @@ Rule shape: `action` (e.g. `shell`), `resource` (pattern), `effect` (`ask` | `al
 - Global only config stored in `~/.config/opencode/cli.json`
 - When you change OC settings, they are stored in this file.
 - It controls things like:
-    - Theme choices
-    - Keybindings
-    - Diff display
-    - Scroll behavior
+  - Theme choices
+  - Keybindings
+  - Diff display
+  - Scroll behavior
 
 ## Running OC for one time use
 
-- Assistant messages go to [`stdout`](https://en.wikipedia.org/wiki/Standard_streams#Standard_output_(stdout)), while progress and tool activity go to [`stderr`](https://en.wikipedia.org/wiki/Standard_streams#Standard_error_(stderr)), making shell redirection useful.
+- Assistant messages go to [`stdout`](<https://en.wikipedia.org/wiki/Standard_streams#Standard_output_(stdout)>), while progress and tool activity go to [`stderr`](<https://en.wikipedia.org/wiki/Standard_streams#Standard_error_(stderr)>), making shell redirection useful.
 - `$ opencode run --model "<provider/model>" "Read docs/spec.md and examples/hello.slop. Create a new examples/arithmetic.slop file that prints the result of 1 + 2 * 3. Change only that example. Run it, confirm it prints 7, and run uv run pytest tests/test_examples.py -q."> log.md`
 
 ## Running OC from browser
@@ -84,7 +84,7 @@ OpenCode has some built-in tools that you don't need to install yourself. The mo
 - `question` for asking you clarifying questions (which displays a custom selector UI)
 - `skill` for loading reusable `SKILL.md` files (we'll cover these later)
 
-You can think that why we need `read` and `webfetch` when we have `shell` which can use cat and curl to read and fetch from web. But these tools are specialized, for eg `webfetch` 
+You can think that why we need `read` and `webfetch` when we have `shell` which can use `cat` and `curl` to read and fetch from web. But these tools are specialized, for eg `webfetch`
 
 - Can convert HTML responses into Markdown, which is MUCH more token-efficient
 - Is permission-aware
@@ -112,7 +112,7 @@ export default Plugin.define({
   setup: async (ctx) => {
     await ctx.tool.transform((tools) => {
       tools.add({
-        name: "database", 
+        name: "database",
         description: "Query the project database",
         input: {
           type: "object",
@@ -143,8 +143,8 @@ OpenCode lets you decide whether a tool action should run automatically, ask fir
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "edit", "resource": "*", "effect": "allow" },
-    { "action": "webfetch", "resource": "*", "effect": "deny" },
-  ],
+    { "action": "webfetch", "resource": "*", "effect": "deny" }
+  ]
 }
 ```
 
@@ -161,13 +161,13 @@ For example, this changes the default behavior for both `webfetch` and `websearc
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "permissions": [{ "action": "web*", "resource": "*", "effect": "ask" }],
+  "permissions": [{ "action": "web*", "resource": "*", "effect": "ask" }]
 }
 ```
 
 **Default Behavior**
 
-OpenCode starts *fairly* permissive for most tools:
+OpenCode starts _fairly_ permissive for most tools:
 
 - Most permissions default to `allow`
 - `external_directory` (accessing directories outside where OpenCode was started) defaults to `allow`
@@ -191,49 +191,49 @@ There are about as many ways to sandbox as there are to skin a cat.
 
 OpenCode ships with two built-in primary [agents](https://opencode.ai/v2/docs/agents):
 
-- **`Build` (default):** The agent can *take action* on the codebase: edit files, run commands, use tools.
+- **`Build` (default):** The agent can _take action_ on the codebase: edit files, run commands, use tools.
 - **`Plan`:** The agent can inspect the project, run shell commands, ask questions, and plan changes. OpenCode blocks its `edit`, `write`, and `patch` tool calls from modifying project files – except for dedicated plan files.
 - You can switch between agents using `shift+tab` shortcut.
 - You can create custom agents in OC config file
-    - `.opencode/agents/` for a project-specific agent
-    - `~/.config/opencode/agents/` for a global agent
-    - Sample custom review agent with config in front matter and system prompt below.
-    - You can also set maximum steps an agent can take in opencode config. But this is not used very often.
-    
-    ```jsx
-    ---
-    description: Reviews code for bugs, regressions, and risky changes
-    mode: primary
-    permissions:
-      - action: edit
-        resource: "*"
-        effect: deny
-      - action: shell
-        resource: "*"
-        effect: deny
-    ---
-    
-    You are a code review agent. Focus on:
-    
-    - Finding bugs and edge cases
-    - Explaining tradeoffs clearly
-    - Suggesting changes without making direct edits
-    - Code quality and best practices
-    - Performance implications
-    - Security concerns
-    ```
-    
+  - `.opencode/agents/` for a project-specific agent
+  - `~/.config/opencode/agents/` for a global agent
+  - Sample custom review agent with config in front matter and system prompt below.
+  - You can also set maximum steps an agent can take in opencode config. But this is not used very often.
+
+  ```jsx
+  ---
+  description: Reviews code for bugs, regressions, and risky changes
+  mode: primary
+  permissions:
+    - action: edit
+      resource: "*"
+      effect: deny
+    - action: shell
+      resource: "*"
+      effect: deny
+  ---
+
+  You are a code review agent. Focus on:
+
+  - Finding bugs and edge cases
+  - Explaining tradeoffs clearly
+  - Suggesting changes without making direct edits
+  - Code quality and best practices
+  - Performance implications
+  - Security concerns
+  ```
+
 - Custom agent definition.
-    - `description`: Tells OpenCode and the model when this agent should be used
-    - `mode`: Whether it's a `primary`, `subagent`, or `all` agent
-    - `permissions`: Controls what the agent can do and which resources it can act on
+  - `description`: Tells OpenCode and the model when this agent should be used
+  - `mode`: Whether it's a `primary`, `subagent`, or `all` agent
+  - `permissions`: Controls what the agent can do and which resources it can act on
 
 ## Cancelling the current agent loop
 
 - Press `esc` twice.
 - Bake it in the prompt like `If you can't find an API endpoint that matches the functionality we need, pause and ask me what to do next.`
 
-## Steering and queueing the agen
+## Steering and queueing the agent
 
 - **Steer**: Changes the work in flight (default). The model will pick the prompt in next `step` .
 - **Queue**: Waits until the current work is done, then sends the next prompt (`Ctrl+X` before `Enter`). The queued task will show up in the tui.
@@ -244,9 +244,9 @@ OpenCode ships with two built-in primary [agents](https://opencode.ai/v2/docs/ag
 
 # **Max Steps**
 
-Sometimes you know a task *really just shouldn't take that long*.
+Sometimes you know a task _really just shouldn't take that long_.
 
-You can limit your agent's ability to spin its wheels with the [`steps`](https://opencode.ai/v2/docs/agents#steps) setting. Each step is one *model response*, which can include multiple tool calls. The results of those calls feed into the next step.
+You can limit your agent's ability to spin its wheels with the [`steps`](https://opencode.ai/v2/docs/agents#steps) setting. Each step is one _model response_, which can include multiple tool calls. The results of those calls feed into the next step.
 
 If you set `steps: 5`, the agent gets at most five model steps. On the final step, OpenCode disables tool calls and asks the model to summarize. A new user prompt will reset the allowance.
 
@@ -257,15 +257,15 @@ If you set `steps: 5`, the agent gets at most five model steps. On the final ste
     "quick-thinker": {
       "description": "Fast reasoning with limited iterations",
       "system": "Solve problems with minimal steps.",
-      "steps": 5,
-    },
-  },
+      "steps": 5
+    }
+  }
 }
 ```
 
 # **Subagents**
 
-Subagents are specialized agents that your primary agent can spin off concurrently to tackle *narrower* jobs. OpenCode ships with two built-in subagents. Subagents are automatically invoked
+Subagents are specialized agents that your primary agent can spin off concurrently to tackle _narrower_ jobs. OpenCode ships with two built-in subagents. Subagents are automatically invoked
 
 by the primary agent, but can also be invoked explicitely from prompt using `@` symbol.
 
@@ -290,12 +290,12 @@ We can control whether a primary agent can call subagent, and which subagent it 
         {
           "action": "subagent",
           "resource": "orchestrator-*",
-          "effect": "allow",
+          "effect": "allow"
         },
-        { "action": "subagent", "resource": "code-reviewer", "effect": "ask" },
-      ],
-    },
-  },
+        { "action": "subagent", "resource": "code-reviewer", "effect": "ask" }
+      ]
+    }
+  }
 }
 ```
 
@@ -305,7 +305,7 @@ These rules give the `orchestrator` agent the following behavior:
 - `orchestrator-*` allows any subagent ID that starts with `orchestrator-`
 - `code-reviewer` requires approval before the orchestrator can invoke that subagent
 
-The exceptions work because OpenCode evaluates rules *in order* and the last matching rule wins.
+The exceptions work because OpenCode evaluates rules _in order_ and the last matching rule wins.
 
 # **What Is Context?**
 
@@ -348,21 +348,21 @@ To override `ripgrep`'s default search behavior, create a [`.ignore`](https://gi
 fixtures/xl-dump.json
 ```
 
-The `!` pattern *re-includes* `dist/` in search results, while the regular pattern excludes `fixtures/xl-dump.json`.
+The `!` pattern _re-includes_ `dist/` in search results, while the regular pattern excludes `fixtures/xl-dump.json`.
 
 # **File Watcher**
 
 OpenCode watches the filesystem for relevant changes, and those events let it reload watched skills and plugins while it's still running.
 
-File-watching *cannot* merge conflicting edits. OpenCode's edit tools use the current file contents and may fail when the text they expected has changed. Review the diff whenever you and an agent edit the same file.
+File-watching _cannot_ merge conflicting edits. OpenCode's edit tools use the current file contents and may fail when the text they expected has changed. Review the diff whenever you and an agent edit the same file.
 
 The [`watcher.ignore`](https://opencode.ai/v2/docs/config#watcher) option in `opencode.jsonc` suppresses filesystem events for matching files and folders. This can reduce noise from frequently rebuilt artifacts; it doesn't stop the agent from searching or reading them:
 
 ```json
 {
   "watcher": {
-    "ignore": ["node_modules/**", "dist/**", ".git/**"],
-  },
+    "ignore": ["node_modules/**", "dist/**", ".git/**"]
+  }
 }
 ```
 
@@ -374,10 +374,10 @@ It is advisable not to touch the watcher settings unless you are running into wa
 - Compaction is automatic, but can be triggered using `/compact` command.
 - Compaction is lossy, but OC has improved a lot.
 - Earlier messages remain saved on disk, but the model continues the session using the shorter context. The summary might contain:
-    - A list of relevant files and what matters about them
-    - A summary of the goal and what's been tried so far
-    - Constraints and decisions that should persist
-    - Suggested next steps
+  - A list of relevant files and what matters about them
+  - A summary of the goal and what's been tried so far
+  - Constraints and decisions that should persist
+  - Suggested next steps
 
 You can configure [compaction settings](https://opencode.ai/v2/docs/compaction#settings) in `opencode.jsonc`:
 
@@ -387,30 +387,30 @@ You can configure [compaction settings](https://opencode.ai/v2/docs/compaction#s
   "compaction": {
     "auto": true,
     "keep": {
-      "tokens": 10000,
+      "tokens": 10000
     },
-    "buffer": 20000,
-  },
+    "buffer": 20000
+  }
 }
 ```
 
 - `auto`: whether to compact automatically near context limits. It defaults to `true`, and usually you want it to stay that way.
-- `keep.tokens`: the *approximate* number of tokens of recent context that OpenCode tries to preserve (in addition to the summary).
+- `keep.tokens`: the _approximate_ number of tokens of recent context that OpenCode tries to preserve (in addition to the summary).
 - `buffer`: the safety margin, in tokens, below the model's limit; increasing it can trigger compaction earlier.
 
 # **Undo and Redo**
 
 I like to think of my session contexts more as "resources" than "conversations." They're ultimately logs of text, so it's easy to build tools for manipulating them. Just like `git` makes manipulating code changes super powerful, some agent session management tools can edit session context in ingenious ways.
 
-The [`/undo` command](https://opencode.ai/v2/docs/snapshots) rolls back the last *response* the model gave you. If OpenCode captured a matching filesystem snapshot, it also **restores the files** changed by that response!
+The [`/undo` command](https://opencode.ai/v2/docs/snapshots) rolls back the last _response_ the model gave you. If OpenCode captured a matching filesystem snapshot, it also **restores the files** changed by that response!
 
-After running `/undo` and *before submitting another prompt*, you can use `/redo` to restore the conversation and files to the state that you just rolled back from. That said, submitting a new prompt makes the undo permanent, so you can no longer redo it!
+After running `/undo` and _before submitting another prompt_, you can use `/redo` to restore the conversation and files to the state that you just rolled back from. That said, submitting a new prompt makes the undo permanent, so you can no longer redo it!
 
 OpenCode's snapshot capture requires a Git repository and is on a best-effort basis. `/undo` can't reverse all side effects of shell commands, e.g., changes to databases or files outside the working repo, effects on running processes, and network operations. So, it's a convenience, but not a replacement for good [Git hygiene and backups](https://about.gitlab.com/topics/version-control/version-control-best-practices/).
 
 # **Forking**
 
-Another powerful context-manipulation command is `/fork`. It creates a *new session* with the same context as the current session – while also letting you quickly choose a "fork point" from the recent message history.
+Another powerful context-manipulation command is `/fork`. It creates a _new session_ with the same context as the current session – while also letting you quickly choose a "fork point" from the recent message history.
 
 Sometimes I want to try a different approach, but I don't want to recreate all the context and history of my current session from scratch. I just fork off the latest message that has the context I actually want, and keep going in the new session.
 
@@ -418,19 +418,19 @@ Sometimes I want to try a different approach, but I don't want to recreate all t
 2. Keep the main session clean.
 3. Return to the main session if the experiment fails.
 
-The fork separates the conversation, but **both sessions share the same working directory**. Returning to the original session does *not* undo file changes made in the fork... that said, you can always `/fork` and instruct the model to copy the files into a new worktree.
+The fork separates the conversation, but **both sessions share the same working directory**. Returning to the original session does _not_ undo file changes made in the fork... that said, you can always `/fork` and instruct the model to copy the files into a new worktree.
 
 # **Secrets in Context**
 
-Anything you put in an OpenCode session *can* become part of the model's context. That includes pasted text, file contents, and shell output. Copying or exporting the session can spread that information further.
+Anything you put in an OpenCode session _can_ become part of the model's context. That includes pasted text, file contents, and shell output. Copying or exporting the session can spread that information further.
 
-So yes, developer secrets (passwords, API keys, tokens, etc.) can leak into "context" in many ways, not *just* through committed code.
+So yes, developer secrets (passwords, API keys, tokens, etc.) can leak into "context" in many ways, not _just_ through committed code.
 
 ## **Why Are Secrets in Context Bad?**
 
-Even if your provider doesn't use your data for training, putting secrets in context still *sends* them to that provider. Giving a remote model access to your plain-text secrets is a BIG risk and should **absolutely be avoided**.
+Even if your provider doesn't use your data for training, putting secrets in context still _sends_ them to that provider. Giving a remote model access to your plain-text secrets is a BIG risk and should **absolutely be avoided**.
 
-Now, if you're running a model *locally on your own hardware*, the risk is much lower because at least the secret isn't leaving your machine. But even then, you should be careful about what secrets you put into context: you might accidentally *reuse* that session later with a different model. Also, your session history gets saved on disk, so if a session includes a plain-text secret, now there's another copy of it to worry about.
+Now, if you're running a model _locally on your own hardware_, the risk is much lower because at least the secret isn't leaving your machine. But even then, you should be careful about what secrets you put into context: you might accidentally _reuse_ that session later with a different model. Also, your session history gets saved on disk, so if a session includes a plain-text secret, now there's another copy of it to worry about.
 
 ## **The Good News**
 
@@ -458,23 +458,23 @@ Tune your permissions to deny reads of files you use for secrets, or require exp
 {
   "$schema": "https://opencode.ai/config.json",
   "permissions": [
-    { "action": "read", "resource": "*.secrets", "effect": "deny" },
-  ],
+    { "action": "read", "resource": "*.secrets", "effect": "deny" }
+  ]
 }
 ```
 
-And just *be careful*. No single list can cover all the potential ways to leak secrets into context. If you notice a risk of leaking secrets in one of your projects, make a change to your workflow.
+And just _be careful_. No single list can cover all the potential ways to leak secrets into context. If you notice a risk of leaking secrets in one of your projects, make a change to your workflow.
 
 # **AGENTS.md**
 
-It gets *super tiresome* to give the **same** instructions to your agent `every time you start a new session`. You can keep your project-specific instructions in an [`AGENTS.md`](https://opencode.ai/v2/docs/instructions) file so you don't need to copy and paste them every time!
+It gets _super tiresome_ to give the **same** instructions to your agent `every time you start a new session`. You can keep your project-specific instructions in an [`AGENTS.md`](https://opencode.ai/v2/docs/instructions) file so you don't need to copy and paste them every time!
 
 ### **Where It Lives**
 
 OpenCode automatically looks for `AGENTS.md` in two places:
 
-- **Project-level:** OpenCode starts from your current working directory and walks *up* to your home directory. If your project is outside of your home directory, the search stops at the project root instead. So, if you start OpenCode in `~/project/src/` and have a `~/project/src/AGENTS.md` file and another at the project root `~/project/AGENTS.md`, *both get loaded*.
-- **Global:** at `~/.config/opencode/AGENTS.md`. This is for *personal* defaults you want across *all your projects* (like "Always leave changes unstaged for my review" or "You can find examples of my writing style in `~/prose`").
+- **Project-level:** OpenCode starts from your current working directory and walks _up_ to your home directory. If your project is outside of your home directory, the search stops at the project root instead. So, if you start OpenCode in `~/project/src/` and have a `~/project/src/AGENTS.md` file and another at the project root `~/project/AGENTS.md`, _both get loaded_.
+- **Global:** at `~/.config/opencode/AGENTS.md`. This is for _personal_ defaults you want across _all your projects_ (like "Always leave changes unstaged for my review" or "You can find examples of my writing style in `~/prose`").
 
 Project-level rules and global rules are **combined**, not replaced. The agent sees **all** of them.
 
@@ -490,7 +490,7 @@ Those rules are **all combined** into your agent's context window. OpenCode does
 
 ## **Nested AGENTS.md File**
 
-You can put `AGENTS.md` files in *subdirectories* within your project, and they'll be loaded **dynamically** when the agent reads files in that directory. Say you have a monorepo with the following rules files:
+You can put `AGENTS.md` files in _subdirectories_ within your project, and they'll be loaded **dynamically** when the agent reads files in that directory. Say you have a monorepo with the following rules files:
 
 ```
 AGENTS.md               # root-level rules
@@ -504,22 +504,21 @@ We have a monorepo at Boot.dev, and we use nested `AGENTS.md` files for our fron
 
 # **Writing an AGENTS.md**
 
-Writing a *good* `AGENTS.md` is simple, but not easy. A good rules file *will* differ from any "prompt template" you've seen online because every team, project, and domain is different.
+Writing a _good_ `AGENTS.md` is simple, but not easy. A good rules file _will_ differ from any "prompt template" you've seen online because every team, project, and domain is different.
 
 ## **Goal**
 
-The real *goal* of the `AGENTS.md` file is to save yourself from having to *retype* the same information into each new session. So at the end of the day, the most important criterion for deciding what goes into it is:
+The real _goal_ of the `AGENTS.md` file is to save yourself from having to _retype_ the same information into each new session. So at the end of the day, the most important criterion for deciding what goes into it is:
 
 > "What do I want to tell the agent every time I start a new session?"
-> 
 
 So, let's go over common sections your `AGENTS.md` might have, and what to include in them.
 
 ## **Style Guide**
 
-Include code patterns that you *do* and *don't* like. As you're coding with AI, whenever you notice it writing code you don't like, fix it, but also tell it to update this section with the example. A brief explanation and an example are perfect.
+Include code patterns that you _do_ and _don't_ like. As you're coding with AI, whenever you notice it writing code you don't like, fix it, but also tell it to update this section with the example. A brief explanation and an example are perfect.
 
-```markdown
+````markdown
 - Avoid unnecessary destructuring. Use dot notation to preserve context.
 
 ```ts
@@ -530,7 +529,9 @@ obj.b;
 // Bad
 const { a, b } = obj;
 ```
-```
+````
+
+````
 
 ## **Testing Guide**
 
@@ -539,15 +540,15 @@ This section should include *how* and *when* to write tests, but also any instru
 ```markdown
 - Avoid using mocks to the extent possible. Refactor functions to make business logic more easily testable without them.
 - Use`go test` to run tests, but only test the specific function you're working on when iterating; our test suite is large.
-```
+````
 
 ## **Database Schema**
 
-Depending on your project's setup, it might be simple enough to point the agent at your migration files or ORM models to give it an understanding of the schema. If your schema lives outside the codebase, I'd recommend finding *some* way to make it easily accessible to the agent, and telling the agent how to find it here.
+Depending on your project's setup, it might be simple enough to point the agent at your migration files or ORM models to give it an understanding of the schema. If your schema lives outside the codebase, I'd recommend finding _some_ way to make it easily accessible to the agent, and telling the agent how to find it here.
 
 ## **Project Structure**
 
-Give a *very* high-level overview of the repo so the agent knows where to look for things.
+Give a _very_ high-level overview of the repo so the agent knows where to look for things.
 
 ```markdown
 - `cmd/` – CLI entrypoints
@@ -556,11 +557,11 @@ Give a *very* high-level overview of the repo so the agent knows where to look f
 - `migrations/` – SQL migration files
 ```
 
-Be careful about being *too* detailed here. The agent is really good at traversing file trees, and an out-of-date summary is worse than none at all. That said, it can save "startup" time in new sessions by not forcing the agent to relearn the structure.
+Be careful about being _too_ detailed here. The agent is really good at traversing file trees, and an out-of-date summary is worse than none at all. That said, it can save "startup" time in new sessions by not forcing the agent to relearn the structure.
 
 ## **Git Workflow**
 
-This section *may* live in the project repo, but it may also be a better fit in your personal (global) `~/.config/opencode/AGENTS.md` if it contains *personal* preferences rather than *team* preferences. It should explain how you want your agent to interact with Git (if at all) when making a change. For example, I use this:
+This section _may_ live in the project repo, but it may also be a better fit in your personal (global) `~/.config/opencode/AGENTS.md` if it contains _personal_ preferences rather than _team_ preferences. It should explain how you want your agent to interact with Git (if at all) when making a change. For example, I use this:
 
 ```markdown
 - Never assume that you should stage or commit a change unless I ask you to. I like to review your changes unstaged.
@@ -573,7 +574,7 @@ This section *may* live in the project repo, but it may also be a better fit in 
 
 ## **Tools / Scripts**
 
-We'll talk more about some alternative strategies for tools and scripts later, but if you have some that you want your agent to use on a *very* regular basis, it makes sense to list them here.
+We'll talk more about some alternative strategies for tools and scripts later, but if you have some that you want your agent to use on a _very_ regular basis, it makes sense to list them here.
 
 For example, at Boot.dev, we have a custom script that formats the Markdown files of our lessons in a specific way, and we point it out to the LLM here.
 
@@ -582,42 +583,42 @@ For example, at Boot.dev, we have a custom script that formats the Markdown file
 - Don't duplicate what's already in your `README.md` or other documentation. Just tell your agent where to find those files if they're needed.
 - Don't be redundant; state each rule once with just one or two examples.
 - Don't put secrets or credentials in here (duh). This file should be committed.
-- Omit anything that the base model likely *already knows*. You don't need to re-teach it how to write Python code, for example.
+- Omit anything that the base model likely _already knows_. You don't need to re-teach it how to write Python code, for example.
 
 # **AGENTS vs. README**
 
 Should you put your project info in `AGENTS.md` or `README.md`?
 
-The answer is "both"... but please **don't repeat yourself**. The files can simply *reference* each other!
+The answer is "both"... but please **don't repeat yourself**. The files can simply _reference_ each other!
 
 ## **README Is for Humans**
 
-Your `README.md` is documentation for *humans*. Sometimes that's other maintainers, but sometimes it's just users! In many projects it doubles as a landing page on GitHub.
+Your `README.md` is documentation for _humans_. Sometimes that's other maintainers, but sometimes it's just users! In many projects it doubles as a landing page on GitHub.
 
 It can be long, include narrative, have badges, screenshots, installation steps, a changelog link – whatever humans want to know at a glance about the project.
 
-An agent *can* read it, but you should only *instruct* it to read it on an as-needed basis.
+An agent _can_ read it, but you should only _instruct_ it to read it on an as-needed basis.
 
 ## **AGENTS Is for Clankers**
 
-`AGENTS.md` is loaded into the system prompt at the start of *every single session*. Every token in it has a recurring cost, and it competes with your actual prompt for attention, so keep it *tightly scoped*.
+`AGENTS.md` is loaded into the system prompt at the start of _every single session_. Every token in it has a recurring cost, and it competes with your actual prompt for attention, so keep it _tightly scoped_.
 
-| **Content** | **README** | **AGENTS** | **Other** |
-| --- | --- | --- | --- |
-| "Always use `slog`, never `fmt.Println`" |  | X |  |
-| "Run tests with `go test ./...`" |  | X |  |
-| "NEVER USE `.then` OVER `await` YOU CRAZY BOT" |  | X |  |
-| Setup instructions for new human devs | X |  |  |
-| "To install this program locally..." | X |  |  |
-| API endpoint documentation |  |  | `docs/api.md` |
+| **Content**                                    | **README** | **AGENTS** | **Other**     |
+| ---------------------------------------------- | ---------- | ---------- | ------------- |
+| "Always use `slog`, never `fmt.Println`"       |            | X          |               |
+| "Run tests with `go test ./...`"               |            | X          |               |
+| "NEVER USE `.then` OVER `await` YOU CRAZY BOT" |            | X          |               |
+| Setup instructions for new human devs          | X          |            |               |
+| "To install this program locally..."           | X          |            |               |
+| API endpoint documentation                     |            |            | `docs/api.md` |
 
 ![Boots](https://www.boot.dev/_nuxt/new_boots_profile.DriFHGho.webp)
 
 # **Updating Rules**
 
-An out-of-date `AGENTS.md` is *worse* than no `AGENTS.md` at all.
+An out-of-date `AGENTS.md` is _worse_ than no `AGENTS.md` at all.
 
-Stale rules **actively mislead** the agent. For example, if your rules say "use the `users` table," but you renamed it to `accounts`, the agent might confidently write queries against a table that doesn't exist (at least, until the tests fail). Worse, it would have *discovered* the correct name right off the bat if you simply didn't have a bad `AGENTS.md` file.
+Stale rules **actively mislead** the agent. For example, if your rules say "use the `users` table," but you renamed it to `accounts`, the agent might confidently write queries against a table that doesn't exist (at least, until the tests fail). Worse, it would have _discovered_ the correct name right off the bat if you simply didn't have a bad `AGENTS.md` file.
 
 ## **Update Often**
 
@@ -633,7 +634,7 @@ As models improve, revisit your rules and remove instructions that are no longer
 
 ## **Let the Bot Update Itself**
 
-I have a line in my *personal* `AGENTS.md` that says:
+I have a line in my _personal_ `AGENTS.md` that says:
 
 When I ask you to undo an AI-written change, and the mistake isn't obvious or already covered in `AGENTS.md`, suggest an `AGENTS.md` edit to prevent the same problem. Always ask permission before making the edit.
 
@@ -641,15 +642,16 @@ This helps the bot remind me to keep my rules files up to date. Quite often the 
 
 # **Feedback Loops**
 
-AI agents are  better when they can get fast, accurate, and **automated** feedback about their work. A feedback loop is simple:
+AI agents are better when they can get fast, accurate, and **automated** feedback about their work. A feedback loop is simple:
 
 1. Attempt a change
 2. Run a check
 3. Inspect the results of the check
 4. Repeat
+
 - Click to hide video
 
-Humans do best with tight feedback loops as well, but it's even *more* important for AI because if the checks are good, the AI can get pretty dang far without needing to be babysat the whole way. Examples of "checks" include:
+Humans do best with tight feedback loops as well, but it's even _more_ important for AI because if the checks are good, the AI can get pretty dang far without needing to be babysat the whole way. Examples of "checks" include:
 
 - Unit tests (or integration and even end-to-end tests)
 - Formatters
@@ -664,14 +666,14 @@ Great feedback loops do two things:
 
 # **Static Typing**
 
-Personally, I'm a *big* fan of statically typed languages. With AI coding, the value of static types becomes even more, well, *valuable*. Static analysis can immediately tell the model that it:
+Personally, I'm a _big_ fan of statically typed languages. With AI coding, the value of static types becomes even more, well, _valuable_. Static analysis can immediately tell the model that it:
 
 - Called a function with the wrong arguments
 - Returned a value of the wrong type from a function
 - Accessed a field that doesn't exist
 - Broke an interface contract somewhere downstream
 
-Most importantly, the model can learn these things *quickly*, before it actually runs the code. Types act as guardrails that catch the agent's mistakes the *instant* they happen, rather than letting bad assumptions compound across a dozen files. Which, as we all know, can cost quite a bit of time and money in this token-hungry world.
+Most importantly, the model can learn these things _quickly_, before it actually runs the code. Types act as guardrails that catch the agent's mistakes the _instant_ they happen, rather than letting bad assumptions compound across a dozen files. Which, as we all know, can cost quite a bit of time and money in this token-hungry world.
 
 ![Boots](https://www.boot.dev/_nuxt/new_boots_profile.DriFHGho.webp)
 
@@ -679,7 +681,7 @@ Most importantly, the model can learn these things *quickly*, before it actually
 
 Without a strict formatter, your agent will spend tokens worrying about indentation, trailing commas, and line length. Not only will it waste tokens, but it will also (like any human) be inconsistent.
 
-So, just like when working with humans, always add a *code formatter* to your workflow and put the problem to rest. For example:
+So, just like when working with humans, always add a _code formatter_ to your workflow and put the problem to rest. For example:
 
 - [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for JavaScript/TypeScript, HTML, CSS, Markdown, and more
 - [ruff](https://docs.astral.sh/ruff/) for Python
@@ -689,45 +691,44 @@ It's just one less thing for your agent to worry about.
 
 ## Users comments
 
-I prompt my agent to make formatting changes *only* as a *last step*, after all the logic changes are done. If I don't, I've found it can really slow things down.
+I prompt my agent to make formatting changes _only_ as a _last step_, after all the logic changes are done. If I don't, I've found it can really slow things down.
 
 I think the models are pretty good now at realizing that they're approaching the end of their work, and they'll call things like type checking and formatting on their own. If they don't, steer them in `AGENTS.md`.
 
 # **Tests**
 
-Linters and type checks tell the agent whether the code is *structurally* valid. Tests tell it whether the code *does the right thing*. There are two types of tests, generally speaking:
+Linters and type checks tell the agent whether the code is _structurally_ valid. Tests tell it whether the code _does the right thing_. There are two types of tests, generally speaking:
 
 - [**Unit tests**](https://dave.cheney.net/2019/05/07/prefer-table-driven-tests) for fast, local correctness checks
 - [**Integration tests**](https://en.wikipedia.org/wiki/Integration_testing) for realistic end-to-end behavior
 
-If your agent keeps "fixing" one bug while creating another, that's a strong signal that your test coverage is too thin or your test loop is too slow. When the agent can run `go test ./...` or `pytest` after every change and get an immediate pass/fail, it self-corrects *much* more reliably.
+If your agent keeps "fixing" one bug while creating another, that's a strong signal that your test coverage is too thin or your test loop is too slow. When the agent can run `go test ./...` or `pytest` after every change and get an immediate pass/fail, it self-corrects _much_ more reliably.
 
 # **AI and Test Economics**
 
-Writing tests with AI is *way* cheaper than writing them by hand, which changes the ol' "How many tests are enough tests" debate in an interesting way.
+Writing tests with AI is _way_ cheaper than writing them by hand, which changes the ol' "How many tests are enough tests" debate in an interesting way.
 
 These days, you can be more aggressive about adding targeted tests because the cost of writing them has come down. But "cheap to write" does **not** mean "generate 1,000 brittle, low-quality tests."
 
-Good tests communicate *expected behavior*. You still don't want redundant, brittle, or meaningless tests just because someone told you 100% test coverage is a "best practice."
+Good tests communicate _expected behavior_. You still don't want redundant, brittle, or meaningless tests just because someone told you 100% test coverage is a "best practice."
 
-That said, if there's undertested code that's been running correctly and *deserves* to be covered by tests, it's great to get the agent to help you increase the test coverage.
+That said, if there's undertested code that's been running correctly and _deserves_ to be covered by tests, it's great to get the agent to help you increase the test coverage.
 
 ## **Should I Keep AI-Written Tests?s**
 
 I've had people ask me:
 
 > "My agent makes a lot of new tests for each change. Should I commit them all? Or let the agent discard them after it ensures the code works?"
-> 
 
-Some developers assume that *all correct tests* are *keepers*. But I actually have a higher standard:
+Some developers assume that _all correct tests_ are _keepers_. But I actually have a higher standard:
 
-- If I'm confident that the current expected behavior of the code *will be around long-term*, I **keep** tests. Good tests help prevent regressions.
-- If the behavior *is likely to change* as the code is refactored, extended, or deleted, or as business logic changes, then I'll **discard** those tests after validating that the code works. Less code to maintain and change later.
+- If I'm confident that the current expected behavior of the code _will be around long-term_, I **keep** tests. Good tests help prevent regressions.
+- If the behavior _is likely to change_ as the code is refactored, extended, or deleted, or as business logic changes, then I'll **discard** those tests after validating that the code works. Less code to maintain and change later.
 
-I do this because I don't want thousands of tests for specific behavior that *happens* to be correct now, but that will likely get *respecified* later. For example:
+I do this because I don't want thousands of tests for specific behavior that _happens_ to be correct now, but that will likely get _respecified_ later. For example:
 
-- A function that extracts email addresses from PDF files will likely *always* do that, and keeping tests for that **saves me work later**.
-- A function that sends a specific greeting message to new Discord users is very likely to *change* as the marketing team experiments with different messaging, so keeping tests for that **creates more work later**.
+- A function that extracts email addresses from PDF files will likely _always_ do that, and keeping tests for that **saves me work later**.
+- A function that sends a specific greeting message to new Discord users is very likely to _change_ as the marketing team experiments with different messaging, so keeping tests for that **creates more work later**.
 
 # **Skills**
 
@@ -737,12 +738,11 @@ They sit in the sweet spot between "type the same giant prompt again" and "stuff
 
 ## **Why Skills Exist**
 
-The problem with typing a new hyper-detailed prompt is the fundamental problem all AI aims to solve: *we're lazy af and don't like to type*.
+The problem with typing a new hyper-detailed prompt is the fundamental problem all AI aims to solve: _we're lazy af and don't like to type_.
 
-The problem with using `AGENTS.md` and other documentation for *all* your reusable prompts is that there are a lot of prompts you'll want to reuse *often*, but not in **literally every session**.
+The problem with using `AGENTS.md` and other documentation for _all_ your reusable prompts is that there are a lot of prompts you'll want to reuse _often_, but not in **literally every session**.
 
-> Skills are prompts that you reuse frequently, but not in *every* session.
-> 
+> Skills are prompts that you reuse frequently, but not in _every_ session.
 
 A skill is a directory with a Markdown file and optional additional assets, like scripts or other resources. The agent can load the skill automatically, or you can load it manually. For example, I have a `talk-to-database` skill. It tells the agent how to connect to my production database safely (and in read-only mode) so that it can answer questions about the data without having to re-explain all the steps specific to my setup each time.
 
@@ -795,7 +795,7 @@ A skill at `.agents/skills/pull-request/SKILL.md` becomes `@pull-request`. Invok
 
 # **Skills Are Tools**
 
-[Skills](https://opencode.ai/v2/docs/skills) aren't *just* manually invocable Markdown files. OpenCode also exposes them through the native `skill` tool. That means your agent can see which skills are available and choose one automatically when it fits the task.
+[Skills](https://opencode.ai/v2/docs/skills) aren't _just_ manually invocable Markdown files. OpenCode also exposes them through the native `skill` tool. That means your agent can see which skills are available and choose one automatically when it fits the task.
 
 You might be thinking, `Wait, aren't skills literally just a tool that returns a hard-coded string?`
 
@@ -811,8 +811,8 @@ Just like tools, skill permissions can be controlled via [`opencode.jsonc`](http
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
     { "action": "skill", "resource": "internal-*", "effect": "deny" },
-    { "action": "skill", "resource": "experimental-*", "effect": "ask" },
-  ],
+    { "action": "skill", "resource": "experimental-*", "effect": "ask" }
+  ]
 }
 ```
 
@@ -831,20 +831,20 @@ The modes are the same, and wildcard rules work the same way:
     "plan": {
       "permissions": [
         { "action": "skill", "resource": "*", "effect": "deny" },
-        { "action": "skill", "resource": "internal-*", "effect": "allow" },
-      ],
-    },
-  },
+        { "action": "skill", "resource": "internal-*", "effect": "allow" }
+      ]
+    }
+  }
 }
 ```
 
-Rules are ordered, so the narrower `internal-*` allow wins because it comes *after* the wildcard deny.
+Rules are ordered, so the narrower `internal-*` allow wins because it comes _after_ the wildcard deny.
 
 # **Composable Skills**
 
 The best skills are small and narrow enough that they're useful for many different types of tasks.
 
-Try to follow the time-tested [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) of "do one thing and do it well." If you have a massive skill, consider *breaking it up* into a few more reusable ones.
+Try to follow the time-tested [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) of "do one thing and do it well." If you have a massive skill, consider _breaking it up_ into a few more reusable ones.
 
 Bad:
 
@@ -856,7 +856,7 @@ Better:
 - `connect-to-database`
 - `pr-review`
 
-To give a more concrete example, I *could* create a `gitstuff` skill that goes like this:
+To give a more concrete example, I _could_ create a `gitstuff` skill that goes like this:
 
 ```markdown
 1. Review the current working directory for any changes, and call attention to any issues.
@@ -876,15 +876,15 @@ Or I could break this up into a few smaller skills:
 - `sync` – Rebases the current branch onto `main`, resolves conflicts, and squashes
 - `publish` – Pushes to the feature branch and creates a PR for Allan
 
-Now if I (or my agent) want to use one *part* of the workflow, we can. And the best part is, I can **still make the full skill as well**. But I don't rewrite the same instructions, just have a high-level skill that *references* the smaller skills in order!
+Now if I (or my agent) want to use one _part_ of the workflow, we can. And the best part is, I can **still make the full skill as well**. But I don't rewrite the same instructions, just have a high-level skill that _references_ the smaller skills in order!
 
 # **Skill, Tool, or Agent?**
 
-Skills, tools, and agents all *feel* like "things that do stuff," which makes it hard to know which is best for a given task that you're trying to automate. Here's how I think about it.
+Skills, tools, and agents all _feel_ like "things that do stuff," which makes it hard to know which is best for a given task that you're trying to automate. Here's how I think about it.
 
-1. Is it mostly custom *code* with defined inputs and outputs? **It's a tool.**
-2. Is it a mostly a custom *prompt* with some optional assets on disk? **It's a skill.**
-3. Is it a "mode of operation" that *uses tools and skills* with a specific set of *permissions and settings*? **It's an agent.**
+1. Is it mostly custom _code_ with defined inputs and outputs? **It's a tool.**
+2. Is it a mostly a custom _prompt_ with some optional assets on disk? **It's a skill.**
+3. Is it a "mode of operation" that _uses tools and skills_ with a specific set of _permissions and settings_? **It's an agent.**
 
 The reality is that there usually isn't just one right answer. From "smallest" to "largest", in terms of how much code and prompting is involved, I typically think of them like this:
 
@@ -894,9 +894,9 @@ The reality is that there usually isn't just one right answer. From "smallest" t
 
 # **Custom Commands**
 
-[Custom commands](https://opencode.ai/v2/docs/commands) and [skills](https://opencode.ai/v2/docs/skills) are *very* similar. Both are basically reusable prompt templates. Both help you avoid retyping the same instructions. Both can live at the project level or globally.
+[Custom commands](https://opencode.ai/v2/docs/commands) and [skills](https://opencode.ai/v2/docs/skills) are _very_ similar. Both are basically reusable prompt templates. Both help you avoid retyping the same instructions. Both can live at the project level or globally.
 
-But there *are* a couple of important differences.
+But there _are_ a couple of important differences.
 
 - A skill is exposed through OpenCode's native `skill` tool, meaning `it's in context` and can be `loaded when the agent chooses` to.
 - A command is primarily a **`user-invoked` TUI shortcut**.
@@ -907,9 +907,9 @@ You run a command directly with a slash, like:
 /review-changes
 ```
 
-- If you want something *the agent can proactively choose* because it's semantically relevant, that's usually a **skill**.
-- If you want a fast manual shortcut that *only you* trigger, that's usually a **command**.
-- Command location `.opencode/commands/commit.md`  or `~/.opencode/commands/commit.md`
+- If you want something _the agent can proactively choose_ because it's semantically relevant, that's usually a **skill**.
+- If you want a fast manual shortcut that _only you_ trigger, that's usually a **command**.
+- Command location `.opencode/commands/commit.md` or `~/.opencode/commands/commit.md`
 
 # **Dynamic Prompts**
 
@@ -956,7 +956,7 @@ It should not include tests
 
 ## **File References**
 
-While using `@path-to-file` works in the OpenCode prompt box to select a file and include its contents, it *doesn't* work in a command prompt: it just stays plain text. Instead, just tell the agent to read the file:
+While using `@path-to-file` works in the OpenCode prompt box to select a file and include its contents, it _doesn't_ work in a command prompt: it just stays plain text. Instead, just tell the agent to read the file:
 
 ```markdown
 Read`src/asteroid.py`, then make me a new asteroid with jaggier
@@ -975,9 +975,9 @@ That means an MCP server can give your agent access to things like:
 
 ![MCP diagram](https://storage.googleapis.com/qvault-webapp-dynamic-assets/course_assets/goxChws-1280x636.png)
 
-While yes, you *could* just expose a REST API and a publicly hosted `SKILL` file and call it a day, MCP was actually released *before* SKILLs, and it's a more tight-knit integration than just "here's some docs and an API, good luck with `curl`."
+While yes, you _could_ just expose a REST API and a publicly hosted `SKILL` file and call it a day, MCP was actually released _before_ SKILLs, and it's a more tight-knit integration than just "here's some docs and an API, good luck with `curl`."
 
-An MCP server is *not just a prompt*. It's more like an **`external tool provider`**. So instead of having to write 17 custom tools to integrate with the Stripe API, Stripe exposes a publicly hosted MCP server. You connect to it once, and you get [all those tools](https://docs.stripe.com/mcp?agent=none#tools) through a standardized interface.
+An MCP server is _not just a prompt_. It's more like an **`external tool provider`**. So instead of having to write 17 custom tools to integrate with the Stripe API, Stripe exposes a publicly hosted MCP server. You connect to it once, and you get [all those tools](https://docs.stripe.com/mcp?agent=none#tools) through a standardized interface.
 
 ## **Architecture**
 
@@ -993,7 +993,7 @@ As a user, the "MCP Host" and "MCP Client" kinda feel like the same thing. For e
 
 ## **Communication Protocol**
 
-MCP servers can run [locally or remotely](https://modelcontextprotocol.io/docs/learn/architecture#transport-layer). For local connections, [`stdio`](https://en.wikipedia.org/wiki/Standard_streams) *direct process* transport is used for maximum performance. For remote connections, [streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) is used.
+MCP servers can run [locally or remotely](https://modelcontextprotocol.io/docs/learn/architecture#transport-layer). For local connections, [`stdio`](https://en.wikipedia.org/wiki/Standard_streams) _direct process_ transport is used for maximum performance. For remote connections, [streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) is used.
 
 As far as the actual [data format](https://modelcontextprotocol.io/docs/learn/architecture#data-layer) being sent on those transports, MCP uses [JSON-RPC 2.0](https://www.jsonrpc.org/). It's a simple JSON-based protocol that feels more like function calls than an HTTP "REST" API.
 
@@ -1016,11 +1016,11 @@ It ends up looking something like this:
         "url": "https://mcp.context7.com/mcp",
         "oauth": false,
         "headers": {
-          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
-        },
-      },
-    },
-  },
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
+      }
+    }
+  }
 }
 ```
 
@@ -1052,10 +1052,10 @@ For simple OAuth-enabled servers, OpenCode can detect the auth requirement, kick
     "servers": {
       "notion": {
         "type": "remote",
-        "url": "https://mcp.notion.com/mcp",
-      },
-    },
-  },
+        "url": "https://mcp.notion.com/mcp"
+      }
+    }
+  }
 }
 ```
 
@@ -1065,7 +1065,7 @@ OpenCode stores the resulting credentials outside your project configuration. Yo
 
 ## **More Complex Flows**
 
-Where this gets a *bit* hairier is if the MCP server doesn't support [Dynamic Client Registration](https://oauth.net/2/dynamic-client-registration/). In that case (like with the GitHub MCP), you need to register and provide a client ID and secret in the config (guh):
+Where this gets a _bit_ hairier is if the MCP server doesn't support [Dynamic Client Registration](https://oauth.net/2/dynamic-client-registration/). In that case (like with the GitHub MCP), you need to register and provide a client ID and secret in the config (guh):
 
 ```json
 {
@@ -1077,11 +1077,11 @@ Where this gets a *bit* hairier is if the MCP server doesn't support [Dynamic Cl
         "url": "https://api.githubcopilot.com/mcp/",
         "oauth": {
           "client_id": "{env:GITHUB_MCP_CLIENT_ID}",
-          "client_secret": "{env:GITHUB_MCP_CLIENT_SECRET}",
-        },
-      },
-    },
-  },
+          "client_secret": "{env:GITHUB_MCP_CLIENT_SECRET}"
+        }
+      }
+    }
+  }
 }
 ```
 
@@ -1097,7 +1097,7 @@ If you're having trouble with [authentication](https://opencode.ai/v2/docs/mcp-s
 
 When presented with too many tools, models can [struggle](https://blog.cloudflare.com/code-mode/#whats-wrong-with-this) with calling the right tool or calling it correctly.
 
-One thing models *are* trained to do is write code. [Code Mode](https://github.com/anomalyco/opencode/tree/v2/packages/codemode#opencodecodemode) bridges what models do really well, and what MCP does well. It exposes tools through a JavaScript API so the model can [`execute`](https://opencode.ai/v2/docs/tools/#execute) code to search for tools, call tools, and process the results.
+One thing models _are_ trained to do is write code. [Code Mode](https://github.com/anomalyco/opencode/tree/v2/packages/codemode#opencodecodemode) bridges what models do really well, and what MCP does well. It exposes tools through a JavaScript API so the model can [`execute`](https://opencode.ai/v2/docs/tools/#execute) code to search for tools, call tools, and process the results.
 
 ## **Compose Tool Calls**
 
@@ -1122,25 +1122,25 @@ return issuePage.issues
   }));
 ```
 
-This example demonstrates an API tool call and programmatically processing the result. The result is way smaller yet so much more *relevant*.
+This example demonstrates an API tool call and programmatically processing the result. The result is way smaller yet so much more _relevant_.
 
 `Code Mode isn't limited to MCPs. It can run built-in and plugin tools.`
 
 ## **Deferred Discovery**
 
-OpenCode routes MCP tools through Code Mode by default. It shows the model a *limited catalog*, then lets it *discover* additional tool signatures using the `search` function inside `execute`. Instead of dumping an MCP's entire list of tools into context, the model can use Code Mode to filter for relevant tools when needed.
+OpenCode routes MCP tools through Code Mode by default. It shows the model a _limited catalog_, then lets it _discover_ additional tool signatures using the `search` function inside `execute`. Instead of dumping an MCP's entire list of tools into context, the model can use Code Mode to filter for relevant tools when needed.
 
 ## **Disabling Code Mode**
 
-You can disable Code Mode in an MCP server's configuration. Only set [`codemode: false`](https://opencode.ai/v2/docs/mcp-servers/#permissions) for an MCP server when the provider *needs* to see its tools in its native tool list.
+You can disable Code Mode in an MCP server's configuration. Only set [`codemode: false`](https://opencode.ai/v2/docs/mcp-servers/#permissions) for an MCP server when the provider _needs_ to see its tools in its native tool list.
 
 # **Context Bloat**
 
 MCP servers can be useful, but just like everything in LLMs: **tool bloat becomes context bloat**.
 
-Once you configure an MCP server, OpenCode has to describe its tools to the model. That catalog eats context whether the model calls a tool or not. *Disable servers you're not using.*
+Once you configure an MCP server, OpenCode has to describe its tools to the model. That catalog eats context whether the model calls a tool or not. _Disable servers you're not using._
 
-The OpenCode team uses very few MCPs. I'm sure they can be useful occasionally, but you shouldn't add *all* the integrations that you might possibly ever use. If your agent needs a tool, add it, but too many tools can actually confuse the models.
+The OpenCode team uses very few MCPs. I'm sure they can be useful occasionally, but you shouldn't add _all_ the integrations that you might possibly ever use. If your agent needs a tool, add it, but too many tools can actually confuse the models.
 
 I have 2 active MCPs, and neither of them is shared across the team. One connects to PostHog so that my agent can read product metrics, and one connects to our marketing tool's API so I can ask it about budgets.
 
@@ -1156,10 +1156,10 @@ Luckily, it's super easy to disable an MCP server:
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
-        "disabled": true,
-      },
-    },
-  },
+        "disabled": true
+      }
+    }
+  }
 }
 ```
 
@@ -1173,19 +1173,18 @@ You can also disable individual tools exposed by an MCP server by adding a [perm
 {
   "$schema": "https://opencode.ai/config.json",
   "permissions": [
-    { "action": "context7_query-docs", "resource": "*", "effect": "deny" },
-  ],
+    { "action": "context7_query-docs", "resource": "*", "effect": "deny" }
+  ]
 }
 ```
 
 MCP tool actions use the format `<mcp-name>_<tool-name>`. OpenCode normalizes unsupported characters to underscores. If you need the exact name, literally just ask your agent! The catalog is already in its context.
 
 > "List all tool names currently available to you, one per line."
-> 
 
 # **Computer Use**
 
-Coding agents are happiest when they can use *precise* tools. Reading a file is easier with a `read` tool than by opening an editor and dragging a mouse over the text. Sometimes, though, the graphical user interface (GUI) *is* the thing that needs to be tested.
+Coding agents are happiest when they can use _precise_ tools. Reading a file is easier with a `read` tool than by opening an editor and dragging a mouse over the text. Sometimes, though, the graphical user interface (GUI) _is_ the thing that needs to be tested.
 
 **Computer use** lets a model inspect a screen and operate graphical applications with actions like clicking, typing, scrolling, and switching windows. [ChatGPT Computer Use](https://learn.chatgpt.com/docs/computer-use) and [Claude's computer use](https://claude.com/resources/articles/dispatch-and-computer-use) build these controls directly into their desktop applications.
 
@@ -1228,13 +1227,13 @@ OpenCode can drive a browser automatically to run a full validation loop, like t
 4. Inspect the DOM, developer console, and network activity.
 5. Fix the code and run the flow again.
 
-This works *incredibly well* for exploration and debugging – and you'll get much better results than if you just had the model one-shot a solution before you checked it manually. That said, you **still do need to check** it manually.
+This works _incredibly well_ for exploration and debugging – and you'll get much better results than if you just had the model one-shot a solution before you checked it manually. That said, you **still do need to check** it manually.
 
-Vision-enabled models that can actually use the computer will catch *more* visual bugs than a text-only model, but they won't catch everything, and they still lack *taste*.
+Vision-enabled models that can actually use the computer will catch _more_ visual bugs than a text-only model, but they won't catch everything, and they still lack _taste_.
 
 # **Accessibility Trees**
 
-A screenshot can tell a model what a page *looks like*, but an [accessibility tree](https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree) tells it what all the controls *mean*.
+A screenshot can tell a model what a page _looks like_, but an [accessibility tree](https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree) tells it what all the controls _mean_.
 
 Luckily, browsers build the accessibility tree straight from the DOM. It contains semantic information that assistive technology and browser tools can understand:
 
@@ -1252,7 +1251,7 @@ A simplified snapshot looks kinda like this:
 - combobox "Status" [value="Applied"]
 ```
 
-Because the accessibility tree (when snapshotted) is just concise plain text, an agent can target those controls by *meaning* instead of trying to estimate screen coordinates. So for most use cases, it's faster, more reliable, and works with a text-only model.
+Because the accessibility tree (when snapshotted) is just concise plain text, an agent can target those controls by _meaning_ instead of trying to estimate screen coordinates. So for most use cases, it's faster, more reliable, and works with a text-only model.
 
 ## **What the Tree Misses**
 
@@ -1287,9 +1286,9 @@ I actually find it refreshing when a page looks like 20-year-old basic HTML, but
 
 Images are great for judging the rendered result, but they're a ~~bad~~ slow and clunky way for an agent to actually interact with the page.
 
-A vision model can estimate where a button sits and click those coordinates. That *usually* works, but the coordinates are brittle, and frankly, computer use is pretty slow compared to interacting with structured browser data. Let your agent use browser data to find and operate normal controls, *then* have it use image input to judge the rendered result.
+A vision model can estimate where a button sits and click those coordinates. That _usually_ works, but the coordinates are brittle, and frankly, computer use is pretty slow compared to interacting with structured browser data. Let your agent use browser data to find and operate normal controls, _then_ have it use image input to judge the rendered result.
 
-The accessibility tree handles the clicks, and the vision model answers, "Does this page look right?" To be fair, most agents' idea of "right" is probably different from yours, but it should at least be able to notice and fix *obvious* visual problems.
+The accessibility tree handles the clicks, and the vision model answers, "Does this page look right?" To be fair, most agents' idea of "right" is probably different from yours, but it should at least be able to notice and fix _obvious_ visual problems.
 
 # **Playwright MCP**
 
@@ -1308,11 +1307,11 @@ The accessibility tree handles the clicks, and the vision model answers, "Does t
           "@playwright/mcp@0.0.80",
           "--isolated",
           "--browser",
-          "chromium",
-        ],
-      },
-    },
-  },
+          "chromium"
+        ]
+      }
+    }
+  }
 }
 ```
 
@@ -1347,15 +1346,10 @@ To enable this MCP server in `opencode.jsonc`:
     "servers": {
       "chrome-devtools": {
         "type": "local",
-        "command": [
-          "bunx",
-          "--bun",
-          "chrome-devtools-mcp@latest",
-          "--isolated",
-        ],
-      },
-    },
-  },
+        "command": ["bunx", "--bun", "chrome-devtools-mcp@latest", "--isolated"]
+      }
+    }
+  }
 }
 ```
 
@@ -1369,7 +1363,7 @@ Chrome DevTools also has optional coordinate-based tools behind the `--experimen
 
 # **Plugins**
 
-[Plugins](https://opencode.ai/v2/docs/build/plugins) extend OpenCode *itself*. They run code inside the agent harness, kinda like editor extensions for VS Code or Neovim.
+[Plugins](https://opencode.ai/v2/docs/build/plugins) extend OpenCode _itself_. They run code inside the agent harness, kinda like editor extensions for VS Code or Neovim.
 
 Plugins can do things like:
 
@@ -1391,7 +1385,7 @@ For personal use, I just make my OpenCode's default experience match what I want
 Each OpenCode plugin has a unique `id` and (typically) a `setup` function. Export the result of `Plugin.define` as the module's default export:
 
 ```tsx
-import { Plugin} from "@opencode/plugin";
+import { Plugin } from "@opencode/plugin";
 
 export default Plugin.define({
   id: "bootdev.example",
@@ -1404,9 +1398,9 @@ export default Plugin.define({
 For example, this plugin keeps a local audit log so you can inspect which tools the agent used and whether they succeeded:
 
 ```tsx
-import { appendFile} from "node:fs/promises";
-import { join} from "node:path";
-import { Plugin} from "@opencode/plugin";
+import { appendFile } from "node:fs/promises";
+import { join } from "node:path";
+import { Plugin } from "@opencode/plugin";
 
 export default Plugin.define({
   id: "bootdev.audit-log",
@@ -1440,14 +1434,14 @@ OpenCode automatically loads `.ts` and `.js` plugin files from these directories
 - Project-level: `.opencode/plugins/`
 - Global: `~/.config/opencode/plugins/`
 
-Project plugins are for *team* behavior in a given repo; global plugins (i.e., global to your system user account) are personal.
+Project plugins are for _team_ behavior in a given repo; global plugins (i.e., global to your system user account) are personal.
 
 For example, the plugin that maintains an audit log for a project belongs at `.opencode/plugins/audit-log.ts`:
 
 ```tsx
-import { appendFile} from "node:fs/promises";
-import { join} from "node:path";
-import { Plugin} from "@opencode/plugin";
+import { appendFile } from "node:fs/promises";
+import { join } from "node:path";
+import { Plugin } from "@opencode/plugin";
 
 export default Plugin.define({
   id: "bootdev.audit-log",
@@ -1487,9 +1481,9 @@ Since the plugin code imports from [`@opencode/plugin`](https://www.npmjs.com/pa
 }
 ```
 
-Run `bun install` from `.opencode` to install local plugin dependencies. *You'll want to `.gitignore` the `node_modules` directory*.
+Run `bun install` from `.opencode` to install local plugin dependencies. _You'll want to `.gitignore` the `node_modules` directory_.
 
-## 
+##
 
 # **Install Plugins**
 
@@ -1498,7 +1492,7 @@ If you want to install someone else's plugin, just add the relevant [npm](https:
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-example-plugin", "@my-org/custom-plugin"],
+  "plugins": ["opencode-example-plugin", "@my-org/custom-plugin"]
 }
 ```
 
@@ -1531,14 +1525,14 @@ This is useful when you're packaging a customized OpenCode experience for a team
 Suppose you're working on a project that includes generated files. This plugin adds a reminder to the `read` tool's description:
 
 ```tsx
-import { Plugin} from "@opencode/plugin";
+import { Plugin } from "@opencode/plugin";
 
 export default Plugin.define({
   id: "bootdev.generated-files",
   setup: async (ctx) => {
     await ctx.tool.transform((tools) => {
       tools.update("read", (tool) => {
-        tool.description+=
+        tool.description +=
           "\nFor generated files, find the source template before proposing edits.";
       });
     });
@@ -1552,7 +1546,7 @@ export default Plugin.define({
 
 [Hooks](https://opencode.ai/v2/docs/build/plugins#hooks) let plugins intercept live OpenCode operations and inspect or modify them.
 
-OpenCode provides a variety of runtime hooks. Here are some examples (*not* exhaustive):
+OpenCode provides a variety of runtime hooks. Here are some examples (_not_ exhaustive):
 
 - `ctx.tool.hook("execute.before", callback)` runs before a tool executes
 - `ctx.tool.hook("execute.after", callback)` runs after a tool succeeds or fails
@@ -1560,7 +1554,7 @@ OpenCode provides a variety of runtime hooks. Here are some examples (*not* exha
 - `ctx.session.hook("http.request", callback)` inspects or modifies a provider request
 - `ctx.session.hook("http.response", callback)` inspects or replaces a provider response
 
-**Transforms** change the *definitions* of tools, skills, agents, etc. **Hooks** intercept live *operations*.
+**Transforms** change the _definitions_ of tools, skills, agents, etc. **Hooks** intercept live _operations_.
 
 Hook callbacks run in the order they're registered. If one throws, the operation that it intercepted can fail – so keep hooks fast and handle any expected errors inside the callback.
 
@@ -1568,7 +1562,7 @@ Hook callbacks run in the order they're registered. If one throws, the operation
 
 OpenCode registers every custom tool through a plugin. A published plugin can bundle tools with commands, skills, agents, or hooks so other developers can install the whole extension at once.
 
-Use a skill or agent when a workflow needs only *instructions*. Add a tool when it *needs code*, for example to query an API or database.
+Use a skill or agent when a workflow needs only _instructions_. Add a tool when it _needs code_, for example to query an API or database.
 
 To register a tool in a plugin, call `tools.add()` inside a [`ctx.tool.transform()`](https://opencode.ai/v2/docs/build/plugins#tools) callback. Here's a plugin that fetches the top comment on a [Hacker News](https://github.com/HackerNews/API) post:
 
@@ -1660,15 +1654,15 @@ The `exports` field identifies the file OpenCode loads. There are two options:
 
 # **Accountability**
 
-As an AI-enabled software engineer, now more than ever (although this has *always been true*), the value you provide to your team is **not** the number of lines of code you ~~generate~~ write.
+As an AI-enabled software engineer, now more than ever (although this has _always been true_), the value you provide to your team is **not** the number of lines of code you ~~generate~~ write.
 
 Also, no matter how great an agent is at producing code, the CEO of a company isn't going to spend all their time prompting the agent to code for them. **They have other things to do** (at least, the good ones...).
 
 - Click to hide video
 
-You *do* offer value in your:
+You _do_ offer value in your:
 
-- Ability to understand the code the agent produces – not just *what* it does, but *why* that's **a good way** to do it.
+- Ability to understand the code the agent produces – not just _what_ it does, but _why_ that's **a good way** to do it.
 - Expertise to protect the codebase from vulnerabilities.
 - Judgment to know when to push back on a feature because it will add too much complexity/latency/cost for the value it provides.
 - Time and care that you put into prompting, re-prompting, and fixing AI-generated code, and ensuring its safe rollout.
@@ -1677,19 +1671,19 @@ Perhaps most importantly, you provide **`your own end-to-end accountability`** f
 
 ## **It's Not How the Sausage Is Made**
 
-It really doesn't matter to your users *or your team* how each individual line of code in your PRs was written.
+It really doesn't matter to your users _or your team_ how each individual line of code in your PRs was written.
 
 - Did you type it at 150 wpm in Neovim?
 - Did you copy/paste it from Stack Overflow?
 - Did your agent generate it for you?
 
-*No one cares*.
+_No one cares_.
 
-The bottom line is that the code is *your responsibility*, and saying "The agent wrote it" is *not* an excuse for bad code. In fact, it's a *worse* excuse than "I wrote it" because if you wrote it, at least you were trying. **I'd rather have a team member who tries and fails than one who wants to be lazy and redirect blame.**
+The bottom line is that the code is _your responsibility_, and saying "The agent wrote it" is _not_ an excuse for bad code. In fact, it's a _worse_ excuse than "I wrote it" because if you wrote it, at least you were trying. **I'd rather have a team member who tries and fails than one who wants to be lazy and redirect blame.**
 
 # **Evidence Debugging**
 
-Agents are *pretty good* at reading code and guessing what might be wrong, but "pretty good at guessing" is not the bar for production code.
+Agents are _pretty good_ at reading code and guessing what might be wrong, but "pretty good at guessing" is not the bar for production code.
 
 The most effective tactic for AI debugging is to push it toward **concrete evidence** as quickly as possible:
 
@@ -1702,14 +1696,13 @@ The most effective tactic for AI debugging is to push it toward **concrete evide
 
 ## **Don't Let It Patch Blindly**
 
-For debugging tasks, use prompts that explicitly *forbid* speculative fixes:
+For debugging tasks, use prompts that explicitly _forbid_ speculative fixes:
 
 > Before changing behavior, generate hypotheses, add temporary structured instrumentation, reproduce the bug, and explain which evidence confirms the root cause.
-> 
 
 When AI can't immediately solve a problem, it loves to make guesses and start applying patches, and nothing bloats a codebase more than hacky band-aid code that doesn't actually solve the problem.
 
-## 
+##
 
 # **Refactoring**
 
@@ -1735,19 +1728,19 @@ Almost all changes to a codebase are one of three types:
 2. Bug fixes
 3. Refactors
 
-New developers often underestimate the importance of *dedicated refactor commits*. Do them!
+New developers often underestimate the importance of _dedicated refactor commits_. Do them!
 
 ## **AI Is Good at Refactoring**
 
-Refactoring is *more* important with AI, not less. Because AI agents can sling so much garbage text so fast, you don't need to optimize for the number of lines written (sorry [Garry](https://bcantrill.dtrace.org/2026/04/12/the-peril-of-laziness-lost/)). Try to maximize the percentage of AI-produced lines of code **that you don't have to manually fix**.
+Refactoring is _more_ important with AI, not less. Because AI agents can sling so much garbage text so fast, you don't need to optimize for the number of lines written (sorry [Garry](https://bcantrill.dtrace.org/2026/04/12/the-peril-of-laziness-lost/)). Try to maximize the percentage of AI-produced lines of code **that you don't have to manually fix**.
 
 AI is really good at refactoring. It has all the file-editing tools. You can give it style guides. It has context; it has examples.
 
-The problem is that *it won't do it*, or at least *it won't do it well*, if you don't tell it how. Make that part of your workflow.
+The problem is that _it won't do it_, or at least _it won't do it well_, if you don't tell it how. Make that part of your workflow.
 
 # **Good Code**
 
-Perhaps counterintuitively, in a world with AI coding agents, *great codebases* are more important than before. You'll hear business people opining that "the code doesn't matter anymore" or "the cost of producing software is going to zero," but those are **uninformed opinions** from non-technical people. Sorry not sorry.
+Perhaps counterintuitively, in a world with AI coding agents, _great codebases_ are more important than before. You'll hear business people opining that "the code doesn't matter anymore" or "the cost of producing software is going to zero," but those are **uninformed opinions** from non-technical people. Sorry not sorry.
 
 Agents **primarily** want to finish the task in front of them. They do **not** inherently care about:
 
@@ -1759,8 +1752,8 @@ It's **your** job to care about that stuff. You have much more than a single eph
 
 ## **Two Truths**
 
-1. AI agents can make you *more* productive in a great codebase.
-2. AI agents can turn a good codebase into a bad one *rapidly*.
+1. AI agents can make you _more_ productive in a great codebase.
+2. AI agents can turn a good codebase into a bad one _rapidly_.
 
 ## **Aiming the Slop Cannon**
 
@@ -1770,23 +1763,23 @@ When you prompt, be sure to demand things that you care about:
 - Existing patterns over novelty
 - Clear naming conventions
 
-But just asking the clanker *is still not enough*. You always have to review the code, understand the architecture of the project, and yes, **very often** you will still need to force the agent to go down a different path from what it initially thought was best.
+But just asking the clanker _is still not enough_. You always have to review the code, understand the architecture of the project, and yes, **very often** you will still need to force the agent to go down a different path from what it initially thought was best.
 
 # **Incremental Changes**
 
-I'm not gonna lie, it does feel *really* nice when you write a fat, detailed prompt and refine it with the agent, then the agent one-shots a 1,000-line change in almost exactly the way you wanted it.
+I'm not gonna lie, it does feel _really_ nice when you write a fat, detailed prompt and refine it with the agent, then the agent one-shots a 1,000-line change in almost exactly the way you wanted it.
 
-And that *does* happen.
+And that _does_ happen.
 
 But you can also waste a lot of time pulling the slot machine lever again and again, hoping for that sweet jackpot.
 
-When you *can* break a change into smaller steps, it's still a good idea to do so. Context isn't infinite, and the smaller the changeset, the quicker it is to get the agent back on track when it inevitably isn't doing quite what you want.
+When you _can_ break a change into smaller steps, it's still a good idea to do so. Context isn't infinite, and the smaller the changeset, the quicker it is to get the agent back on track when it inevitably isn't doing quite what you want.
 
 # **Workflow**
 
 The tasks you work on will vary from single-line changes to multi-file features that require new infrastructure to be deployed.
 
-That means sometimes your workflow will be as simple as one-shotting a single-sentence prompt. Other times, it will be a full 30-message back and forth with the agent before you even let it change a single line. And sometimes, you'll still execute the change (gasp) *by hand*.
+That means sometimes your workflow will be as simple as one-shotting a single-sentence prompt. Other times, it will be a full 30-message back and forth with the agent before you even let it change a single line. And sometimes, you'll still execute the change (gasp) _by hand_.
 
 That said, in most cases, the following basic workflow will serve you well. Have the agent:
 
@@ -1799,27 +1792,27 @@ That said, in most cases, the following basic workflow will serve you well. Have
 
 Planning and implementing are obvious steps – and hopefully, verifying is too. The most overlooked part in my experience is the first step: **exploring** the codebase, the constraints, documentation, and more.
 
-Without *really good context*, the agent's plan is going to be suboptimal. The "way to build a notes feature" is going to look very different for a local-first app like Obsidian than it will for a realtime web-based app like Google Docs. Don't be afraid to force the agent to go read!
+Without _really good context_, the agent's plan is going to be suboptimal. The "way to build a notes feature" is going to look very different for a local-first app like Obsidian than it will for a realtime web-based app like Google Docs. Don't be afraid to force the agent to go read!
 
 And exploring shouldn't be limited to the codebase. Agents have the `webfetch` tool! Make it do research about common approaches, which libraries exist, and anything else you think might be relevant.
 
 # **Multiple Agents**
 
-Are you *ready for the hack*? The one trick that can **finally make you a 10x engineer**?
+Are you _ready for the hack_? The one trick that can **finally make you a 10x engineer**?
 
 ... okay, maybe not. But a 1.2x engineer? Or a 2x engineer? In my experience, it's closer to 1.5x.
 
 The trick is **multiple agents**.
 
-If all you do is prompt your agent, and then just sit there with a blank stare on your face ~~while you contemplate the meaninglessness of this existence and whether you'll ever find true love~~, you probably won't be much more productive than if you were to just type the change yourself. Agents can produce code quickly, but part of the reason their slop is *remotely tolerable* is because they go through **so many** tool calls and iterations before showing you the result.
+If all you do is prompt your agent, and then just sit there with a blank stare on your face ~~while you contemplate the meaninglessness of this existence and whether you'll ever find true love~~, you probably won't be much more productive than if you were to just type the change yourself. Agents can produce code quickly, but part of the reason their slop is _remotely tolerable_ is because they go through **so many** tool calls and iterations before showing you the result.
 
-And that's *slow*.
+And that's _slow_.
 
 So, oftentimes the real productivity boost comes from the fact that you can go do something else while you wait. Unfortunately, if you just spin up another instance of OpenCode in the same directory, the two agents can step on each other's work.
 
 ## **Use Git Worktrees**
 
-While you *can* simply copy your entire codebase into another directory and have a second agent work there, that's pretty clunky. Frankly, I almost never used the [`git worktree`](https://git-scm.com/docs/git-worktree) command before I started coding with AI, but now I use it **all the time**.
+While you _can_ simply copy your entire codebase into another directory and have a second agent work there, that's pretty clunky. Frankly, I almost never used the [`git worktree`](https://git-scm.com/docs/git-worktree) command before I started coding with AI, but now I use it **all the time**.
 
 A Git worktree is a way to switch to another [`git branch`](https://git-scm.com/docs/git-branch), but actually work on that branch in another directory on the same machine. The worktree is still linked to the original Git repository, so you can easily share and merge the changes when you're done.
 
@@ -1835,17 +1828,17 @@ git worktree list
 
 The key benefit of a worktree is that it provides a separate working directory while sharing the same Git repository and history. Each agent can work on its own branch without touching another agent's in-progress files.
 
-I usually have two worktrees per project, one agent running in each. Honestly, I've tried to run three agents at a time, but the context-switching (at least for me) gets to be too much at that point. I'd only go that far if an agent were going to churn for literal *hours* unsupervised.
+I usually have two worktrees per project, one agent running in each. Honestly, I've tried to run three agents at a time, but the context-switching (at least for me) gets to be too much at that point. I'd only go that far if an agent were going to churn for literal _hours_ unsupervised.
 
 # **Keep Learning**
 
-Compared to current agents, agents from six months ago are *mouthbreathers*. Until proven otherwise, we can expect that pace of change to continue.
+Compared to current agents, agents from six months ago are _mouthbreathers_. Until proven otherwise, we can expect that pace of change to continue.
 
-This course contains the current best practices, but we can expect the SOTA to change. This course is updated constantly to stay evergreen, but realize *you* need to stay up to date, too.
+This course contains the current best practices, but we can expect the SOTA to change. This course is updated constantly to stay evergreen, but realize _you_ need to stay up to date, too.
 
 ## **Models Are Increasingly Capable**
 
-Each new SOTA model release seemingly aims to correct the previous model's flaws based on users' feedback. It's not that they are necessarily *smarter*, they are just *trained* on more relevant data and tasks. What that means for you is your AGENTS.md, skills, and tools might already be **obsolete**.
+Each new SOTA model release seemingly aims to correct the previous model's flaws based on users' feedback. It's not that they are necessarily _smarter_, they are just _trained_ on more relevant data and tasks. What that means for you is your AGENTS.md, skills, and tools might already be **obsolete**.
 
 The newest models:
 
@@ -1853,7 +1846,7 @@ The newest models:
 - Know how to do more things
 - Need less babysitting
 
-Review your setup for each new model to see what you simply don't need anymore. Over time, you should *remove more prompting* than you add.
+Review your setup for each new model to see what you simply don't need anymore. Over time, you should _remove more prompting_ than you add.
 
 ## **Agent Harnesses Are Constantly Improving**
 
