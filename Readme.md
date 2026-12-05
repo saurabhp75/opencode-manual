@@ -323,6 +323,20 @@ You can clear context by starting a new session using `/new` command.
 
 List all sessions using `/sessions` command.
 
+## Session storage
+
+Sessions live in your local data directory, which on this machine is:
+
+```
+~/.local/share/opencode/
+```
+
+In V2 they're in a SQLite database, not individual files:
+
+```
+~/.local/share/opencode/opencode.db        # main DB (WAL mode: -shm / -wal alongside)
+```
+
 ## Ignoring files to save context and time
 
 - Keep `.gitignore` updated as OC search uses ripgrep which respects this file and help in saving context by ignoring giant chunks of noisy, irrelevant files.
