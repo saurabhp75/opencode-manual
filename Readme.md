@@ -342,6 +342,44 @@ These rules give the `orchestrator` agent the following behavior:
 
 The exceptions work because OpenCode evaluates rules _in order_ and the last matching rule wins.
 
+# **Automations**
+
+Automations are scheduled jobs that OpenCode runs for you: a prompt, a Code Mode script, or a shell command, fired once, on an interval, on a cron, or when an MCP server sends an event. It's a new feature, and the API still marks it experimental.
+
+Just ask in plain English:
+
+```
+Remind me in 20 minutes to check the deploy.
+Every weekday at 9am, summarize my open PRs in a new session.
+Watch the GitHub MCP for new issues and triage them.
+```
+
+## Triggers
+
+- `at`: once, either `"in 20 minutes"` or a wall-clock time like `"2026-10-27T09:00"`.
+- `every`: a repeating interval, e.g. `"90 seconds"`, `"5 minutes"`, `"2 hours"`.
+- `cron`: a cron expression, e.g. `"0 9 * * 1-5"` for 9am on weekdays.
+- `event`: fired by a connected MCP server that advertises push delivery. You can list a server's events with `list_mcp_events`.
+
+Each trigger accepts an optional `tz` time zone.
+
+## Actions
+
+- `prompt`: sends a prompt to a session, or starts a subagent. This is the only action that uses a model.
+- `code`: runs a Code Mode script with no model. It receives `{ state, now, runs, args }` (plus `event` for event triggers), can keep JSON state between runs, and can send at most one message per run. Returning `{ done: true }` stops it.
+- `shell`: runs a fixed shell command. No model involved.
+
+## Managing automations
+
+- Automations belong to the project, not to the chat where you created them.
+- Ask the agent to list, pause, resume, run once, or delete them. `expires` can stop one automatically.
+- Status is `active`, `paused`, or `done`, and `lastOutcome` tells you what happened: `fired`, `late`, `skipped`, `disabled`, `failed`, or `expired`.
+- They're also exposed under `/api/experimental/automation` if you want to script them.
+
+## Safety
+
+Automations run **unattended**. A `prompt` automation is a full agent run, so it inherits the session's permissions; a `code` automation has each tool authorized once at creation, then runs without asking. Keep permissions tight (see Tool Permissions) and prefer `shell` or `code` for jobs that don't need a model.
+
 # **What Is Context?**
 
 **Context** is all the information your AI model can "see" when it's generating a response. A "[context window](https://www.ibm.com/think/topics/context-window)" is the limit on how much of that information the model can work with at once. It is shown in right hand side bar.
