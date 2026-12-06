@@ -93,6 +93,40 @@ You can think that why we need `read` and `webfetch` when we have `shell` which 
 
 `grep` is built over ripgrep and is permission and workspace aware and return results in a shape better for models.
 
+# Video Generation
+
+OpenCode ships a built-in `generate_video` tool (with a sibling `generate_image`), so you can ask for a video in plain English and the agent renders it with a video model.
+
+```
+Make a 6 second 9:16 video of a paper boat sailing across a puddle, then save it to assets/boat.mp4
+```
+
+- The agent only calls it when you explicitly ask for a video: generation is slow and expensive.
+- It runs in the background. Keep working; you get notified when the file is saved, and there is nothing to poll.
+
+## What you can ask for
+
+The prompt is the main input, but the tool takes optional extras:
+
+- `start` / `end`: an image (local path or URL) the video starts or ends on exactly.
+- `references`: images, videos, or audio that guide the subject, style, motion, or voice without being shown as-is.
+- `duration`: length in seconds.
+- `aspect`: `"16:9"`, `"9:16"`, or `"auto"` to follow the start image.
+- `resolution`: `480p`, `720p`, `1080p`, or `4k`.
+- `sound`: whether the video gets generated sound. Unset uses the model's default.
+- `path`: where to save the `.mp4`. Defaults to the session temp folder; an existing file is overwritten.
+- `model`: leave it unset unless you want a specific video model.
+
+## Video models
+
+Video models only generate video. They can't chat or call tools; the chat model you're already talking to decides when to call the tool.
+
+You usually don't pick one. If you do, use the exact `providerID/modelID` (look it up, don't guess), for example `opencode/grok-imagine-video-1.5`.
+
+## Skills for video
+
+There is no separate video skill to install; it's just a built-in tool. If you reuse the same recipe a lot (style, duration, aspect ratio, output folder), wrap it in your own skill, e.g. `.agents/skills/make-short/SKILL.md`, and invoke it with `@make-short`.
+
 # Custom tools
 
 - Implemented in typescript as a plugin and lives under `.opencode/plugins` or `~/.config/opencode/plugins`.
