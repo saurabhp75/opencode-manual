@@ -1353,6 +1353,37 @@ A vision model can estimate where a button sits and click those coordinates. Tha
 
 The accessibility tree handles the clicks, and the vision model answers, "Does this page look right?" To be fair, most agents' idea of "right" is probably different from yours, but it should at least be able to notice and fix _obvious_ visual problems.
 
+# **Browse MCP**
+
+`browse` is the browser MCP server that OpenCode can use. Unlike Playwright or Chrome DevTools MCP, it attaches to your **real browser**: Chrome-family through the browse extension, or Firefox-family through WebDriver BiDi (beta). Your logins, extensions, and open tabs are all there, and you can watch or take over while the agent works.
+
+## Setup
+
+```sh
+browse install -a opencode   # install, add the MCP entry, connect the extension
+browse status                # relay, extension and pairing state
+```
+
+It's a local MCP server named `browse` that runs `browse mcp`. `opencode mcp list` should show it as connected.
+
+If the browser is on another computer, use `browse install --remote` and pair with `browse pair`. Manage paired browsers with `browse pair --list` and `browse pair --revoke <browser>`.
+
+## How it works
+
+- `navigate` with a URL and no tab opens a background tab and returns its id; pass that `tab` to every other tool.
+- `snapshot` first: it returns a compact outline of the page with refs (`e12`) for every interactive element. Then act on refs with `click`, `fill`, `type`, `select`, `hover`, or `drag`.
+- Refs expire when the page changes, so snapshot again after each action. A click that returned is not proof it worked: verify with a fresh snapshot, `screenshot`, or `eval`.
+- Prefer the most specific tool over `eval`: `navigate` for URLs, `press` for keys, `scroll`, `wait_for`.
+- For debugging there's `console` (opt-in capture), `network` (start/stop capture), and `screenshot_diff` against a baseline image.
+- Extras: `demonstrate` records a flow the user performs, `recording` records a tab to video, `emulate` changes viewport/color scheme/media features, `upload` sets file inputs, and `webmcp` calls tools the page exposes via `navigator.modelContext`.
+
+## Tabs and handoff
+
+- Use only tabs you opened, were given, or that the user lent (`tabs` lists them). Popups a page opens arrive as `newTabs` and are yours.
+- Logins, 2FA, passkeys, and payment confirmations are for the user: call `handoff` with the tab and what to do, then wait. Try the captcha first; hand it off if it doesn't clear. Never retry a blocked site in a loop.
+- Close the tabs you opened when you're done (`tabs` action `close`).
+- If no browser is connected, `status` explains why in `nextStep`.
+
 # **Playwright MCP**
 
 [Playwright MCP](https://github.com/microsoft/playwright-mcp) gives an agent control of a real browser via the Model Context Protocol (MCP). It can navigate pages, inspect accessibility snapshots, fill forms, click controls, and capture screenshots. To enable this MCP server, add the following to `opencode.jsonc`:
